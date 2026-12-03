@@ -54,7 +54,6 @@ func ParseSize(s string) (int64, error) {
 	return n * mult, nil
 }
 
-// Recover writes a volume, wipes two chunk servers, rebuilds, and checks the checksum.
 func Recover(ctx context.Context, size int64) error {
 	if size <= 0 {
 		return fmt.Errorf("size must be positive")

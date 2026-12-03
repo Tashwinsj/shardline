@@ -14,7 +14,6 @@ import (
 	"shardline/internal/placement"
 )
 
-// Store is the object API over Raft metadata and erasure-coded chunks.
 type Store struct {
 	meta       *meta.Cluster
 	ring       *placement.Ring
@@ -22,7 +21,8 @@ type Store struct {
 	stripeSize int
 }
 
-// New builds a store. nodes maps chunk-server id to an http:// base URL.
+// nodes maps a chunk-server id to its http:// base URL. A non-positive
+// stripeSize becomes 1 MiB, which is also the size used for a volume rebuild.
 func New(metaCluster *meta.Cluster, ring *placement.Ring, nodes map[string]string, stripeSize int) *Store {
 	if stripeSize <= 0 {
 		stripeSize = 1 << 20
@@ -30,13 +30,12 @@ func New(metaCluster *meta.Cluster, ring *placement.Ring, nodes map[string]strin
 	return &Store{meta: metaCluster, ring: ring, nodes: nodes, stripeSize: stripeSize}
 }
 
-// Meta is the replicated metadata group.
 func (s *Store) Meta() *meta.Cluster { return s.meta }
 
-// Ring is the placement ring.
 func (s *Store) Ring() *placement.Ring { return s.ring }
 
-// Put erasure-codes r in stripeSize data chunks and commits metadata.
+// Each stripe is encoded and written before the next bytes are read, so the
+// object is not buffered whole.
 func (s *Store) Put(ctx context.Context, key string, r io.Reader) (meta.ObjectMeta, error) {
 	hash := crc32.NewIEEE()
 	buf := make([]byte, s.stripeSize)
@@ -106,7 +105,6 @@ func (s *Store) writeStripe(ctx context.Context, key string, index int, data []b
 	return meta.Stripe{Index: index, DataBytes: len(data), Shards: locs}, nil
 }
 
-// Open returns a streaming reader and the committed metadata.
 func (s *Store) Open(ctx context.Context, key string) (io.ReadCloser, meta.ObjectMeta, error) {
 	object, err := s.meta.Get(key)
 	if err != nil {
@@ -115,7 +113,6 @@ func (s *Store) Open(ctx context.Context, key string) (io.ReadCloser, meta.Objec
 	return &stripeReader{ctx: ctx, store: s, stripes: object.Stripes}, object, nil
 }
 
-// ReadAll reads an object and checks its checksum.
 func (s *Store) ReadAll(ctx context.Context, key string) ([]byte, error) {
 	rc, object, err := s.Open(ctx, key)
 	if err != nil {
@@ -157,7 +154,9 @@ func (s *Store) fetchStripe(ctx context.Context, stripe meta.Stripe) ([]byte, er
 	return erasure.Reconstruct(shards, stripe.DataBytes)
 }
 
-// Rebuild rewrites shards that live on dead nodes onto healthy ones.
+// Missing shards are reconstructed and written to the next ring node that is
+// neither dead nor already holding a shard of this stripe. If every healthy
+// node is already used, a healthy node may hold two.
 func (s *Store) Rebuild(ctx context.Context, dead map[string]bool) error {
 	objects, err := s.meta.List()
 	if err != nil {

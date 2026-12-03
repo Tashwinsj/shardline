@@ -9,10 +9,8 @@ import (
 	"time"
 )
 
-// HTTP is the client used for chunk transfers.
 var HTTP = &http.Client{Timeout: 30 * time.Second}
 
-// Put writes one shard.
 func Put(ctx context.Context, baseURL, id string, data []byte) error {
 	req, err := http.NewRequestWithContext(ctx, http.MethodPut, baseURL+"/chunks/"+id, bytes.NewReader(data))
 	if err != nil {
@@ -30,7 +28,6 @@ func Put(ctx context.Context, baseURL, id string, data []byte) error {
 	return nil
 }
 
-// Get reads one shard.
 func Get(ctx context.Context, baseURL, id string) ([]byte, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, baseURL+"/chunks/"+id, nil)
 	if err != nil {

@@ -12,22 +12,18 @@ import (
 	"time"
 )
 
-// Server stores chunk bodies on a local directory.
 type Server struct {
 	dir string
 	srv *http.Server
 	ln  net.Listener
 }
 
-// New prepares a chunk server rooted at dir.
 func New(dir string) *Server {
 	return &Server{dir: dir}
 }
 
-// Dir is the on-disk root.
 func (s *Server) Dir() string { return s.dir }
 
-// Listen serves HTTP on addr (for example 127.0.0.1:0) and returns host:port.
 func (s *Server) Listen(addr string) (string, error) {
 	if err := os.MkdirAll(s.dir, 0o755); err != nil {
 		return "", err
@@ -59,7 +55,6 @@ func (s *Server) Listen(addr string) (string, error) {
 	return "", dialErr
 }
 
-// Close stops the server.
 func (s *Server) Close() error {
 	if s.srv != nil {
 		return s.srv.Close()

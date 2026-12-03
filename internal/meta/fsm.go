@@ -1,3 +1,4 @@
+// Package meta stores object metadata in a Raft log: key, generation, checksum, and the chunk server for each shard.
 package meta
 
 import (
@@ -9,20 +10,17 @@ import (
 	"github.com/hashicorp/raft"
 )
 
-// ShardLoc is one erasure shard on a chunk server.
 type ShardLoc struct {
 	NodeID  string `json:"node_id"`
 	ChunkID string `json:"chunk_id"`
 }
 
-// Stripe is one Reed-Solomon stripe of an object.
 type Stripe struct {
 	Index     int        `json:"index"`
 	DataBytes int        `json:"data_bytes"`
 	Shards    []ShardLoc `json:"shards"`
 }
 
-// ObjectMeta is the Raft-replicated record for one object.
 type ObjectMeta struct {
 	Key        string   `json:"key"`
 	Size       int64    `json:"size"`

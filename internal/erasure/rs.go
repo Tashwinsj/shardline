@@ -1,3 +1,4 @@
+// Package erasure encodes a stripe as 6 data shards and 3 parity shards. Any 6 of the 9 shards rebuild the stripe, so storage is 1.5x.
 package erasure
 
 import (

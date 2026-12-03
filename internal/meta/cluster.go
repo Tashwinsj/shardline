@@ -13,7 +13,6 @@ import (
 	"github.com/hashicorp/raft"
 )
 
-// Peer is one metadata replica.
 type Peer struct {
 	ID   string
 	Addr string
@@ -174,7 +173,6 @@ func isLeadership(err error) bool {
 		strings.Contains(strings.ToLower(err.Error()), "leader")
 }
 
-// Put replicates meta through the current leader.
 func (c *Cluster) Put(m ObjectMeta) error {
 	body, err := json.Marshal(command{Meta: m})
 	if err != nil {
@@ -222,7 +220,6 @@ func (c *Cluster) Get(key string) (ObjectMeta, error) {
 	return m, nil
 }
 
-// List returns every object record from the leader.
 func (c *Cluster) List() ([]ObjectMeta, error) {
 	n, err := c.leader()
 	if err != nil {
@@ -254,10 +251,8 @@ func (c *Cluster) Wait(key string, gen uint64, timeout time.Duration) error {
 	return fmt.Errorf("meta %s generation %d not replicated (%s)", key, gen, c.debug())
 }
 
-// Addr is the transport address of the node, used by the meta subcommand.
 func (n *node) Addr() string { return n.addr }
 
-// WaitLeader blocks until this process's node is serving.
 func (n *node) Block() error {
 	deadline := time.Now().Add(20 * time.Second)
 	for time.Now().Before(deadline) {

@@ -1,3 +1,4 @@
+// Package placement maps a key onto nodes with virtual-node consistent hashing.
 package placement
 
 import (
@@ -10,7 +11,6 @@ type point struct {
 	node string
 }
 
-// Ring places keys with virtual-node consistent hashing.
 type Ring struct {
 	points []point
 	nodes  []string
@@ -46,7 +46,6 @@ func fnv32(s string) uint32 {
 	return h
 }
 
-// Get returns the primary node for key.
 func (r *Ring) Get(key string) (string, error) {
 	nodes, err := r.Distinct(key, 1)
 	if err != nil {

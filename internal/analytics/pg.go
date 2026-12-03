@@ -11,7 +11,6 @@ import (
 //go:embed schema.sql
 var Schema string
 
-// Entry is one access-log row.
 type Entry struct {
 	Key       string
 	Op        string
@@ -21,20 +20,17 @@ type Entry struct {
 	Status    string
 }
 
-// KeyCount is an aggregate over the access log.
 type KeyCount struct {
 	Key   string
 	Hits  int64
 	Bytes int64
 }
 
-// ApplySchema creates the access_log table.
 func ApplySchema(ctx context.Context, conn *pgx.Conn) error {
 	_, err := conn.Exec(ctx, Schema)
 	return err
 }
 
-// Record inserts one access.
 func Record(ctx context.Context, conn *pgx.Conn, e Entry) error {
 	_, err := conn.Exec(ctx, `
 		INSERT INTO access_log (key, op, bytes, latency_ms, node, status)
@@ -43,7 +39,6 @@ func Record(ctx context.Context, conn *pgx.Conn, e Entry) error {
 	return err
 }
 
-// TopKeys returns the busiest keys.
 func TopKeys(ctx context.Context, conn *pgx.Conn, limit int) ([]KeyCount, error) {
 	if limit <= 0 {
 		limit = 10

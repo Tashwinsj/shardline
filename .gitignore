@@ -1,5 +1,3 @@
-build/
-.DS_Store
-fairslot_spool.csv
-__pycache__/
-*.pyc
+vendor/
+/shardline
+/rebuild

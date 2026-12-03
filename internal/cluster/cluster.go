@@ -15,7 +15,6 @@ import (
 	"shardline/internal/store"
 )
 
-// Options controls a local cluster.
 type Options struct {
 	Dir        string
 	Chunks     int
@@ -23,7 +22,6 @@ type Options struct {
 	StripeSize int
 }
 
-// Cluster is an in-process or subprocess shardline deployment.
 type Cluster struct {
 	Meta    *meta.Cluster
 	Store   *store.Store
@@ -34,12 +32,10 @@ type Cluster struct {
 	stop    []func() error
 }
 
-// Start runs chunk servers in-process and a Raft metadata group.
 func Start(ctx context.Context, opt Options) (*Cluster, error) {
 	return start(ctx, opt, "")
 }
 
-// StartProcesses runs cmd/shardline chunk subprocesses.
 func StartProcesses(ctx context.Context, bin string, opt Options) (*Cluster, error) {
 	return start(ctx, opt, bin)
 }
@@ -115,7 +111,6 @@ func start(ctx context.Context, opt Options, bin string) (*Cluster, error) {
 	return c, nil
 }
 
-// Close stops chunk servers and Raft.
 func (c *Cluster) Close() {
 	if c == nil {
 		return
@@ -136,7 +131,6 @@ func (c *Cluster) Close() {
 	}
 }
 
-// Wipe stops the named chunk servers and deletes their data.
 func (c *Cluster) Wipe(ids []string) error {
 	want := map[string]bool{}
 	for _, id := range ids {
