@@ -1,0 +1,39 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: shardline-chunk
+spec:
+  selector:
+    app: shardline-chunk
+  ports:
+    - name: http
+      port: 8000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shardline-chunk
+spec:
+  replicas: 9
+  selector:
+    matchLabels:
+      app: shardline-chunk
+  template:
+    metadata:
+      labels:
+        app: shardline-chunk
+    spec:
+      containers:
+        - name: chunk
+          image: shardline:local
+          command: ["/usr/local/bin/shardline"]
+          args: ["chunk", "--dir", "/data", "--addr", "0.0.0.0:8000"]
+          ports:
+            - containerPort: 8000
+              name: http
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: data
+          emptyDir: {}

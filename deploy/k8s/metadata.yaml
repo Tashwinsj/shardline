@@ -1,0 +1,48 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: shardline-meta
+spec:
+  clusterIP: None
+  selector:
+    app: shardline-meta
+  ports:
+    - name: raft
+      port: 7000
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: shardline-meta
+spec:
+  serviceName: shardline-meta
+  replicas: 3
+  selector:
+    matchLabels:
+      app: shardline-meta
+  template:
+    metadata:
+      labels:
+        app: shardline-meta
+    spec:
+      containers:
+        - name: meta
+          image: shardline:local
+          ports:
+            - containerPort: 7000
+              name: raft
+          env:
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              set -eu
+              peers="meta-0@shardline-meta-0.shardline-meta:7000,meta-1@shardline-meta-1.shardline-meta:7000,meta-2@shardline-meta-2.shardline-meta:7000"
+              bootstrap=""
+              if [ "$POD_NAME" = "shardline-meta-0" ]; then
+                bootstrap="--bootstrap"
+              fi
+              exec /usr/local/bin/shardline meta --id "$POD_NAME" --bind 0.0.0.0:7000 --peers "$peers" $bootstrap

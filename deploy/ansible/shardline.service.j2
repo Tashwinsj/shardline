@@ -1,0 +1,15 @@
+[Unit]
+Description=Shardline {{ shardline_role }}
+After=network.target
+
+[Service]
+{% if shardline_role == "meta" %}
+ExecStart={{ install_dir }}/shardline meta --id {{ meta_id }} --bind 0.0.0.0:7000 --peers {{ meta_peers }}{% if meta_bootstrap | default(false) %} --bootstrap{% endif %}
+
+{% else %}
+ExecStart={{ install_dir }}/shardline chunk --dir {{ data_dir }} --addr 0.0.0.0:8000
+{% endif %}
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

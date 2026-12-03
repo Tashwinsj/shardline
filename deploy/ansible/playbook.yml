@@ -1,0 +1,28 @@
+- name: Install Shardline
+  hosts: shardline
+  become: true
+  vars:
+    install_dir: /usr/local/bin
+    data_dir: /var/lib/shardline
+    shardline_role: chunk
+  tasks:
+    - name: Install the shardline binary
+      copy:
+        src: "{{ shardline_bin | default('shardline') }}"
+        dest: "{{ install_dir }}/shardline"
+        mode: "0755"
+    - name: Create the data directory
+      file:
+        path: "{{ data_dir }}"
+        state: directory
+        mode: "0755"
+    - name: Install the systemd unit
+      template:
+        src: shardline.service.j2
+        dest: "/etc/systemd/system/shardline-{{ shardline_role }}.service"
+    - name: Start Shardline
+      systemd:
+        name: "shardline-{{ shardline_role }}"
+        state: started
+        enabled: true
+        daemon_reload: true
